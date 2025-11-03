@@ -1,0 +1,563 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Hybrid Performance Manual — Jaylon Smith</title>
+<meta name="theme-color" content="#0a1726" />
+<style>
+  :root{
+    --bg:#0a0f17;        /* dark navy */
+    --card:#101a28;      /* card navy */
+    --muted:#8ea4bf;     /* chrome-ish text */
+    --text:#e6eef8;      /* main text */
+    --accent:#7aa2ff;    /* action */
+    --good:#3ddc97;
+    --warn:#ffd166;
+    --bad:#ef476f;
+    --border: #243447;
+    --shadow: 0 10px 25px rgba(0,0,0,.35);
+    --radius: 16px;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0; background:linear-gradient(180deg,#0a1322, #0a0f17 35%) fixed;
+    color:var(--text); font: 15px/1.45 system-ui,-apple-system,Segoe UI,Roboto,Ubuntu;
+    -webkit-font-smoothing:antialiased;
+  }
+  header{
+    position:sticky; top:0; z-index:10; backdrop-filter: blur(6px);
+    background:rgba(10,15,23,.7); border-bottom:1px solid var(--border);
+  }
+  .wrap{max-width:1050px; margin:0 auto; padding:16px}
+  h1{margin:8px 0 2px; font-weight:800; letter-spacing:.2px}
+  .subtitle{color:var(--muted); margin:0 0 6px}
+  .grid{display:grid; gap:14px}
+  .two{grid-template-columns:1fr 1fr}
+  .three{grid-template-columns:repeat(3,1fr)}
+  .card{
+    background:var(--card); border:1px solid var(--border);
+    border-radius:var(--radius); box-shadow:var(--shadow); padding:14px;
+  }
+  .muted{color:var(--muted)}
+  label{display:block; font-size:12px; color:var(--muted); margin-bottom:6px}
+  input[type="number"], input[type="text"], select{
+    width:100%; background:#0b1623; border:1px solid var(--border);
+    color:var(--text); padding:10px 12px; border-radius:12px; outline:none;
+    font-size:16px; /* Prevents zoom on iOS */
+  }
+  input[type="number"]::-webkit-outer-spin-button, input[type="number"]::-webkit-inner-spin-button{ -webkit-appearance:none; margin:0; }
+  .btn{background:var(--accent); color:#031021; border:none; padding:12px 16px;
+    border-radius:12px; font-weight:700; cursor:pointer; font-size:14px; min-height:44px;}
+  .btn.ghost{background:transparent; color:var(--accent); border:1px solid var(--accent)}
+  .row{display:flex; gap:10px; align-items:center; flex-wrap:wrap}
+  .pill{display:inline-flex; align-items:center; gap:6px; padding:6px 10px; border-radius:999px; background:#0b1623; border:1px solid var(--border); color:var(--muted)}
+  .tabs{display:flex; gap:8px; flex-wrap:wrap}
+  .tab{padding:10px 14px; border-radius:10px; border:1px solid var(--border); color:var(--muted); cursor:pointer; user-select:none; min-height:44px; display:flex; align-items:center; font-size:14px;}
+  .tab.active{background:var(--accent); border-color:var(--accent); color:#031021; font-weight:800}
+  section{display:none}
+  section.active{display:block}
+  table{width:100%; border-collapse:collapse; font-size:13px; overflow-x:auto; display:block; white-space:nowrap;}
+  thead, tbody, tr{display:table; width:100%; table-layout:fixed;}
+  th,td{border-bottom:1px dashed var(--border); padding:8px 6px; text-align:left; overflow:hidden; text-overflow:ellipsis;}
+  th{color:#9fb6d1; font-weight:700}
+  .progress{
+    height:14px; background:#0b1623; border:1px solid var(--border);
+    border-radius:999px; overflow:hidden
+  }
+  .bar{height:100%; background:linear-gradient(90deg,#5fb3ff,#7aa2ff); width:0%}
+  details{border:1px solid var(--border); border-radius:12px; padding:10px 12px; background:#0b1623; margin-bottom:8px;}
+  summary{cursor:pointer; color:#cfe0f5; font-weight:700; padding:4px 0;}
+  .foot{color:var(--muted); font-size:12px; text-align:center; padding:18px}
+  .ok{color:var(--good)} .warn{color:var(--warn)} .bad{color:var(--bad)}
+  
+  /* Mobile Responsive Styles */
+  @media (max-width: 768px) {
+    .wrap{padding:12px}
+    h1{font-size:24px; margin:4px 0 2px;}
+    .subtitle{font-size:14px}
+    
+    /* Single column layouts on mobile */
+    .two{grid-template-columns:1fr}
+    .three{grid-template-columns:1fr}
+    
+    /* Responsive pills */
+    .pill{font-size:12px; padding:4px 8px}
+    
+    /* Better button spacing */
+    .btn{padding:14px 18px; font-size:16px; width:100%; margin-bottom:8px;}
+    .row .btn{width:auto; flex:1; margin-bottom:0;}
+    
+    /* Tab improvements */
+    .tabs{gap:4px}
+    .tab{flex:1; text-align:center; padding:12px 8px; font-size:13px; min-height:48px;}
+    
+    /* Table responsiveness */
+    table{font-size:12px; display:table; overflow-x:auto;}
+    th,td{padding:6px 4px; font-size:11px;}
+    
+    /* Form improvements */
+    input[type="number"], input[type="text"], select{
+      padding:14px 12px; font-size:16px; margin-bottom:8px;
+    }
+    
+    /* Details/summary spacing */
+    details{padding:8px 10px}
+    summary{font-size:14px}
+    
+    /* Grid spacing */
+    .grid{gap:10px}
+    .card{padding:12px}
+  }
+  
+  @media (max-width: 480px) {
+    .wrap{padding:8px}
+    h1{font-size:20px}
+    
+    /* Even more compact on small screens */
+    .btn{padding:16px; font-size:15px;}
+    .tab{padding:14px 6px; font-size:12px;}
+    
+    /* Smaller cards */
+    .card{padding:10px}
+    .grid{gap:8px}
+    
+    /* Compact table */
+    th,td{padding:4px 2px; font-size:10px;}
+    
+    /* Responsive pills - stack vertically */
+    .row{flex-direction:column; align-items:stretch; gap:6px;}
+    .pill{width:100%; justify-content:center;}
+  }
+  
+  /* Landscape phone adjustments */
+  @media (max-width: 768px) and (orientation: landscape) {
+    .two{grid-template-columns:1fr 1fr}
+    .tabs{overflow-x:auto; -webkit-overflow-scrolling:touch;}
+    .tab{flex:none; min-width:120px;}
+  }
+  
+  /* Touch improvements */
+  @media (hover: none) and (pointer: coarse) {
+    .btn, .tab, input, select {
+      min-height:44px;
+    }
+    
+    /* Larger touch targets */
+    summary{padding:8px 0; min-height:44px; display:flex; align-items:center;}
+    
+    /* Better checkbox sizing */
+    input[type="checkbox"]{
+      width:20px; height:20px; margin:0;
+    }
+  }
+</style>
+</head>
+<body>
+  <header>
+    <div class="wrap">
+      <h1>Hybrid Performance Manual</h1>
+      <p class="subtitle">"Conditioning is my advantage." — <strong>Jaylon Smith</strong></p>
+      <div class="row">
+        <span class="pill">Playstyle: D (physical hybrid wing)</span>
+        <span class="pill">AM: 45 min</span>
+        <span class="pill">Peak Test: 17's &lt; 60s</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap grid">
+    <!-- SETTINGS -->
+    <div class="card">
+      <h3>Settings & Baselines</h3>
+      <div class="grid three">
+        <div><label>Squat 1RM (lb)</label><input id="squat" type="number" min="45" step="5" value="250"></div>
+        <div><label>Bench 1RM (lb)</label><input id="bench" type="number" min="45" step="5" value="185"></div>
+        <div><label>Deadlift 1RM (lb)</label><input id="deadlift" type="number" min="65" step="5" value="325"></div>
+      </div>
+      <div class="grid two" style="margin-top:10px">
+        <div><label>Power Clean est. max (lb)</label><input id="clean" type="number" min="65" step="5" value="145"></div>
+        <div>
+          <label>Units</label>
+          <select id="units">
+            <option value="lb" selected>Pounds (lb)</option>
+            <option value="kg">Kilograms (kg)</option>
+          </select>
+        </div>
+      </div>
+      <div class="row" style="margin-top:12px">
+        <button class="btn" id="save">Save</button>
+        <button class="btn ghost" id="reset">Reset Progress</button>
+        <span class="muted" id="saved"></span>
+      </div>
+    </div>
+
+    <!-- TABS -->
+    <div class="card">
+      <div class="tabs" id="tabs"></div>
+      <section id="tab-plan" class="active">
+        <h3>Plan Overview (6 Weeks)</h3>
+        <div class="grid two">
+          <div>
+            <details open>
+              <summary>Weekly Rhythm</summary>
+              <ul>
+                <li><strong>Mon</strong> — AM Skill & Rhythm · PM <em>Push (Power)</em></li>
+                <li><strong>Tue</strong> — AM Conditioning · PM <em>Explosive Legs (Cleans + Jumps + Squat)</em></li>
+                <li><strong>Wed</strong> — AM Light Shooting · PM <em>Pull</em></li>
+                <li><strong>Thu</strong> — AM Conditioning · PM <em>Glute Power Block</em></li>
+                <li><strong>Fri</strong> — AM Rhythm Shooting · PM <em>Push Volume</em></li>
+                <li><strong>Sat</strong> — PM <em>Plyometric / Jump Day</em></li>
+                <li><strong>Sun</strong> — Full Rest</li>
+              </ul>
+            </details>
+            <details style="margin-top:10px">
+              <summary>Universal Warm-Up (8–12 min)</summary>
+              <ol>
+                <li>Ankle rocks &amp; tibialis raises</li>
+                <li>Glute bridges + band walks</li>
+                <li>Pogos + rhythm skips</li>
+                <li>Breath reset (inhale 4 / exhale 6)</li>
+              </ol>
+            </details>
+          </div>
+          <div>
+            <h4>Completion</h4>
+            <div class="progress"><div class="bar" id="progressBar"></div></div>
+            <p class="muted" id="progressText">0 of 36 sessions completed</p>
+            <div class="grid two">
+              <div>
+                <label>Track Week</label>
+                <select id="weekSelect"></select>
+              </div>
+              <div>
+                <label>17's Best Time (sec)</label>
+                <input id="time17" type="number" min="40" step="0.1" placeholder="e.g., 59.8">
+              </div>
+            </div>
+            <div id="weekGrid" style="margin-top:8px"></div>
+          </div>
+        </div>
+      </section>
+
+      <section id="tab-am">
+        <h3>AM Basketball + Conditioning (45 min)</h3>
+        <ul>
+          <li>Warm-Up + Footwork — 5 min</li>
+          <li>Ball Control — 8 min</li>
+          <li>Rhythm Shooting — 10 min</li>
+          <li>Conditioning — 12–15 min (progress below)</li>
+          <li>Finisher — 5–7 min (finishing/pace transfer)</li>
+        </ul>
+        <h4>Conditioning Progression</h4>
+        <table>
+          <thead><tr><th>Weeks</th><th>Drill</th><th>Effort</th></tr></thead>
+          <tbody>
+            <tr><td>1–2</td><td>Baseline jog → walk back</td><td>50–60%</td></tr>
+            <tr><td>3–4</td><td>Baseline sprint → walk back</td><td>75–80%</td></tr>
+            <tr><td>5–6</td><td>Full court sprint → jog back</td><td>80–90%</td></tr>
+          </tbody>
+        </table>
+        <p class="muted">Peak test in Week 6: 17's under 60 seconds.</p>
+      </section>
+
+      <section id="tab-pm">
+        <h3>PM Strength Sessions (Collegiate Blocks)</h3>
+
+        <details open><summary><strong>Mon — Push (Power)</strong></summary>
+          <ul>
+            <li>Bench — 5×5 @ <span data-pct="bench:72-77"></span></li>
+            <li>DB Shoulder Press — 4×6–8</li>
+            <li>Weighted Dips — 3×6–10</li>
+            <li>Incline Flye — 3×10</li>
+            <li>Rope Triceps — 4×12–15</li>
+          </ul>
+        </details>
+
+        <details><summary><strong>Tue — Explosive Legs (Cleans + Jumps + Squat)</strong></summary>
+          <ul>
+            <li>Power Clean — 6×3 @ <span data-pct="clean:55-65"></span> (speed first)</li>
+            <li>Box Jump — 5×3 (reset)</li>
+            <li>Back Squat — 4×6 @ <span data-pct="squat:70-75"></span></li>
+            <li>Reverse Lunges — 3×8 each</li>
+            <li>RDL — 4×8 @ 60–70%</li>
+            <li>Hanging Leg Raises — 3×12</li>
+          </ul>
+        </details>
+
+        <details><summary><strong>Wed — Pull (Posterior + Core)</strong></summary>
+          <ul>
+            <li>Weighted Pull-Ups — 5×5</li>
+            <li>Barbell Row — 4×6–8</li>
+            <li>Seated Row — 4×10–12</li>
+            <li>Face Pulls — 4×15–20</li>
+            <li>Hamstring Curls — 4×12–15</li>
+            <li>Planks — 3×1 min</li>
+          </ul>
+        </details>
+
+        <details><summary><strong>Thu — Glute Power Block</strong></summary>
+          <ul>
+            <li>Hip Thrust — 5×6 @ 75–80%</li>
+            <li>Bulgarian Split Squat — 3×8 each</li>
+            <li>Cable Kickback — 4×12</li>
+            <li>Hamstring Curls — 4×10–12</li>
+            <li>Sled Push — 4×20–40 sec</li>
+          </ul>
+        </details>
+
+        <details><summary><strong>Fri — Push (Volume)</strong></summary>
+          <ul>
+            <li>Incline Bench — 4×10 @ ~65%</li>
+            <li>Arnold Press — 3×10</li>
+            <li>Pushups / Assisted Dips — 4×12–20</li>
+            <li>Lateral Raises — 5×15–25</li>
+            <li>Skull Crushers — 3×12</li>
+          </ul>
+        </details>
+
+        <details><summary><strong>Sat — Plyometric Day</strong></summary>
+          <ul>
+            <li>Depth Drop → Stick — 4×3</li>
+            <li>Broad Jump — 5×2</li>
+            <li>Single-Leg Box Jump — 3×5 each</li>
+            <li>Lateral Bounds — 4×20yd</li>
+            <li>Stairs / Sled March — 6–10 rounds</li>
+          </ul>
+        </details>
+      </section>
+
+      <section id="tab-loads">
+        <h3>Weekly Load Tables (Auto-Calculated)</h3>
+        <p class="muted">Loads rounded to nearest 5. Edit 1RMs in Settings. Toggle units for lb/kg.</p>
+        <div id="tables" class="grid two"></div>
+      </section>
+
+      <section id="tab-nutrition">
+        <h3>Nutrition & Fueling</h3>
+        <ul>
+          <li><strong>Protein:</strong> 180–220g/day</li>
+          <li><strong>Carbs:</strong> around AM & PM training only</li>
+          <li><strong>Hydration:</strong> water + electrolytes; sodium matters</li>
+          <li><strong>Rest days:</strong> reduce carbs ~25%</li>
+        </ul>
+        <details><summary>Sample Training Day</summary>
+          <ul>
+            <li>Pre-AM: Banana + pinch of salt + water</li>
+            <li>Post-AM: Eggs + oats + fruit (+ whey optional)</li>
+            <li>Lunch: Chicken + rice + vegetables</li>
+            <li>Pre-PM: Small carb (rice cakes/pretzels)</li>
+            <li>Post-PM: Lean steak/chicken + greens (+ light potato)</li>
+            <li>Evening: Greek yogurt / casein</li>
+          </ul>
+        </details>
+      </section>
+
+      <section id="tab-recovery">
+        <h3>Recovery & Fatigue</h3>
+        <ul>
+          <li><strong>Sleep:</strong> 7.5–9h</li>
+          <li><strong>Night mobility:</strong> calves, quads (couch), hamstrings — 3–5 min total</li>
+          <li><strong>Red flags:</strong> bar speed drop, "dead" ankles, breath won't recover → <em>cut 1 set from each lift that day, keep intensity.</em></li>
+        </ul>
+      </section>
+
+      <section id="tab-tracking">
+        <h3>Tracking</h3>
+        <table id="log">
+          <thead><tr><th>Date</th><th>Bodyweight</th><th>AM Energy (1–5)</th><th>PM Output (1–5)</th><th>Conditioning (1–5)</th><th>Notes</th></tr></thead>
+          <tbody></tbody>
+        </table>
+        <div class="row" style="margin-top:10px">
+          <button class="btn" id="addRow">Add Row</button>
+          <button class="btn ghost" id="export">Export JSON</button>
+          <a id="download" class="btn ghost" style="display:none">Download</a>
+        </div>
+      </section>
+    </div>
+
+    <div class="foot">Made for performance: leaner • stronger • more explosive • better conditioned.</div>
+  </main>
+
+<script>
+(function(){
+  // ----- Storage helpers -----
+  const SKEY = "hybrid-manual-v1";
+  const $ = sel => document.querySelector(sel);
+  const $$ = sel => Array.from(document.querySelectorAll(sel));
+  const state = load() || {
+    squat: 250, bench:185, deadlift:325, clean:145, units:'lb',
+    week:1, sessions:{}, time17:null, log: []
+  };
+
+  function load(){ try{ return JSON.parse(localStorage.getItem(SKEY)); }catch(e){ return null; } }
+  function save(){ localStorage.setItem(SKEY, JSON.stringify(state)); $("#saved").textContent="Saved ✓"; setTimeout(()=>{$("#saved").textContent="";},1200); }
+
+  // ----- Init inputs -----
+  ["squat","bench","deadlift","clean"].forEach(id=>{
+    const el = $("#"+id); el.value = state[id]; el.addEventListener('change',()=>{ state[id]=Number(el.value||0); buildTables(); save(); });
+  });
+  $("#units").value = state.units;
+  $("#units").addEventListener('change',()=>{ state.units=$("#units").value; buildTables(); save(); });
+
+  $("#save").addEventListener('click', save);
+  $("#reset").addEventListener('click', ()=>{
+    if(confirm("Reset all progress (checkboxes, log, 17's)?")){ localStorage.removeItem(SKEY); location.reload(); }
+  });
+
+  // ----- Tabs -----
+  const tabList = [
+    ["Plan","tab-plan"], ["AM Session","tab-am"], ["PM Sessions","tab-pm"],
+    ["Loads","tab-loads"], ["Nutrition","tab-nutrition"], ["Recovery","tab-recovery"],
+    ["Tracking","tab-tracking"]
+  ];
+  const tabs = $("#tabs");
+  tabList.forEach(([name,id],i)=>{
+    const b = document.createElement('button');
+    b.className="tab"+(i===0?" active":""); b.textContent=name; b.onclick=()=>activate(id,b);
+    tabs.appendChild(b);
+  });
+  function activate(id,btn){
+    $$("section").forEach(s=>s.classList.remove("active"));
+    $("#"+id).classList.add("active");
+    $$(".tab").forEach(t=>t.classList.remove("active"));
+    btn.classList.add("active");
+  }
+
+  // ----- Week tracking grid -----
+  const weekSel = $("#weekSelect");
+  for(let i=1;i<=6;i++){ const o=document.createElement('option'); o.value=i; o.textContent="Week "+i; weekSel.appendChild(o); }
+  weekSel.value = state.week || 1;
+  weekSel.onchange = ()=>{ state.week=Number(weekSel.value); renderWeek(); save(); };
+
+  const DAYS = ["Mon","Tue","Wed","Thu","Fri","Sat"];
+  function keyFor(week,day){ return `w${week}-${day}`; }
+
+  function renderWeek(){
+    const wrap = $("#weekGrid"); wrap.innerHTML="";
+    const w = state.week;
+    DAYS.forEach(d=>{
+      const id = keyFor(w,d);
+      const row = document.createElement('label'); row.className="row"; row.style.justifyContent="space-between";
+      row.style.border="1px solid var(--border)"; row.style.borderRadius="10px"; row.style.padding="8px 10px"; row.style.margin="6px 0";
+      const left = document.createElement('div'); left.textContent = `${d}`;
+      const right = document.createElement('div');
+      const c = document.createElement('input'); c.type="checkbox"; c.checked = !!state.sessions[id];
+      c.onchange = ()=>{ state.sessions[id]=c.checked; updateProgress(); save(); };
+      right.appendChild(c);
+      row.appendChild(left); row.appendChild(right);
+      wrap.appendChild(row);
+    });
+    updateProgress();
+  }
+
+  function updateProgress(){
+    const total = 6*6; // 6 weeks * 6 training days
+    const done = Object.values(state.sessions).filter(Boolean).length;
+    const pct = Math.round(100 * done / total);
+    $("#progressBar").style.width = pct+"%";
+    $("#progressText").textContent = `${done} of ${total} sessions completed (${pct}%)`;
+  }
+
+  // 17s time
+  const t17 = $("#time17"); t17.value = state.time17 || "";
+  t17.onchange = ()=>{ state.time17 = t17.value ? Number(t17.value) : null; save(); };
+
+  // ----- Loads & tables -----
+  function roundUnit(x){
+    if(state.units==='kg'){ // to nearest 2.5 kg
+      const kg = x/2.20462;
+      return Math.round(kg/2.5)*2.5;
+    } else { // lb to nearest 5
+      return Math.round(x/5)*5;
+    }
+  }
+  function fmt(x){
+    if(state.units==='kg'){ return `${(x).toFixed(1)} kg`; }
+    return `${x} lb`;
+  }
+  function pct(v,p){ return roundUnit(v * p); }
+
+  function buildTables(){
+    // little inline hints in PM section
+    $$("[data-pct]").forEach(span=>{
+      const [lift,range] = span.dataset.pct.split(":");
+      const [p1,p2] = range.split("-").map(s=>Number(s)/100);
+      const base = (lift==="bench")? state.bench : (lift==="squat")? state.squat : state.clean;
+      span.textContent = fmt(pct(base,p1))+" – "+fmt(pct(base,p2));
+    });
+
+    // weekly load tables
+    const tblWrap = $("#tables"); tblWrap.innerHTML="";
+    const weeks = [1,2,3,4,5,6];
+    const headers = ["Week","Squat","Bench","Clean"];
+    const plan = {
+      squat: {1:[.70,6,4], 2:[.72,6,4], 3:[.75,5,4], 4:[.77,5,4], 5:[.70,3,5], 6:[.81,3,4]},
+      bench: {1:[.70,5,5], 2:[.72,5,5], 3:[.75,5,4], 4:[.77,5,4], 5:[.70,3,5], 6:[.80,3,4]},
+      clean: {1:[.50,3,6], 2:[.55,3,6], 3:[.60,3,6], 4:[.65,3,5], 5:[.60,2,8], 6:[.70,3,4]}
+    };
+    function cell(str){ const td=document.createElement('td'); td.innerHTML=str; return td; }
+
+    // Make two tables (Weeks 1–3, 4–6)
+    [weeks.slice(0,3), weeks.slice(3)].forEach((slice)=>{
+      const table = document.createElement('table');
+      const thead = document.createElement('thead');
+      const trh = document.createElement('tr'); headers.forEach(h=>{ const th=document.createElement('th'); th.textContent=h; trh.appendChild(th); }); thead.appendChild(trh);
+      table.appendChild(thead);
+      const tbody = document.createElement('tbody');
+
+      slice.forEach(w=>{
+        const tr = document.createElement('tr');
+        tr.appendChild(cell("Week "+w));
+        ["squat","bench","clean"].forEach(k=>{
+          const [p,r,setc] = plan[k][w];
+          const base = (k==="squat")? state.squat : (k==="bench")? state.bench : state.clean;
+          const load = pct(base,p);
+          tr.appendChild(cell(`${fmt(load)} &nbsp;<span class="muted">(${setc}×${r})</span>`));
+        });
+        tbody.appendChild(tr);
+      });
+
+      table.appendChild(tbody);
+      tblWrap.appendChild(table);
+    });
+  }
+
+  // ----- Tracking table -----
+  function renderLog(){
+    const tbody = $("#log tbody"); tbody.innerHTML="";
+    state.log.forEach((row,i)=>{
+      const tr = document.createElement('tr');
+      ["date","bw","am","pm","cond","notes"].forEach(key=>{
+        const td = document.createElement('td');
+        if(key==="notes"){
+          const inp = document.createElement('input'); inp.type="text"; inp.value=row[key]||"";
+          inp.onchange=()=>{ row[key]=inp.value; save(); };
+          td.appendChild(inp);
+        } else {
+          const inp = document.createElement('input'); inp.type = (key==="bw")?"number":"text";
+          inp.value=row[key]||"";
+          inp.onchange=()=>{ row[key]=(inp.type==="number")? Number(inp.value):inp.value; save(); };
+          td.appendChild(inp);
+        }
+        tr.appendChild(td);
+      });
+      tbody.appendChild(tr);
+    });
+  }
+  $("#addRow").onclick = ()=>{ state.log.push({date:new Date().toISOString().slice(0,10), bw:"", am:"", pm:"", cond:"", notes:""}); renderLog(); save(); };
+  $("#export").onclick = ()=>{
+    const blob = new Blob([JSON.stringify(state,null,2)], {type:"application/json"});
+    const url = URL.createObjectURL(blob);
+    const a = $("#download"); a.href = url; a.download = "hybrid-progress.json"; a.style.display="inline-block"; a.textContent="Download Export";
+  };
+
+  // ----- Boot -----
+  renderWeek();
+  buildTables();
+  renderLog();
+
+})();
+</script>
+</body>
+</html>
